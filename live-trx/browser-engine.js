@@ -20,6 +20,6 @@ export async function translate(text,lang,progress){
 }
 export async function recognize(audio,progress,language){
   const pipe=await loadSpeech(progress);
-  const result=await pipe(audio,{task:'transcribe',return_timestamps:true,num_beams:3,language:language??null,forced_decoder_ids:null});
+  const result=await pipe(audio,{task:'transcribe',return_timestamps:true,num_beams:1,language:language??null,forced_decoder_ids:null});
   return result.chunks?.length?result.chunks:[{text:result.text,timestamp:[0,audio.length/16000]}];
 }
