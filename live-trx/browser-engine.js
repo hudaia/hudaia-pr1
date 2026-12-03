@@ -18,8 +18,8 @@ export async function translate(text,lang,progress){
   if(!result[0]?.translation_text)throw Error('Empty translation');
   return result[0].translation_text;
 }
-export async function recognize(audio,progress){
+export async function recognize(audio,progress,language){
   const pipe=await loadSpeech(progress);
-  const result=await pipe(audio,{task:'transcribe',return_timestamps:true});
+  const result=await pipe(audio,{task:'transcribe',return_timestamps:true,...(language?{language}:{})});
   return result.chunks?.length?result.chunks:[{text:result.text,timestamp:[0,audio.length/16000]}];
 }
