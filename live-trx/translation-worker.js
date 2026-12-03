@@ -1,3 +1,4 @@
-import {translate} from './browser-engine.js';
-let queue=Promise.resolve();
-self.onmessage=e=>{const {id,text,lang}=e.data;queue=queue.then(async()=>{try{self.postMessage({id,text:await translate(text,lang)})}catch{self.postMessage({id,error:true})}})};
+import {translate,loadTranslation} from './browser-engine.js';
+const finals=[],cache=new Map();let preview=null,busy=false;
+async function drain(){if(busy)return;busy=true;try{while(finals.length||preview){const j=finals.length?finals.shift():preview;if(j===preview)preview=null;try{const key=j.lang+'|'+j.text;let text=cache.get(key);if(!text){text=await translate(j.text,j.lang);if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,text)}self.postMessage({id:j.id,text})}catch{self.postMessage({id:j.id,error:true})}}}finally{busy=false}}
+self.onmessage=e=>{const j=e.data;if(j.type==='warm'){loadTranslation().catch(()=>{});return}if(j.type==='cancel-preview'){if(preview)self.postMessage({id:preview.id,cancelled:true});preview=null;return}if(j.type==='preview'){if(preview)self.postMessage({id:preview.id,cancelled:true});preview=j}else{finals.push(j)}drain()};
