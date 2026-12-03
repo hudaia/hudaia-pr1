@@ -7,7 +7,7 @@ async function model(kind,name,progress){
   return pipeline(kind,name,{device:'wasm',dtype:'q8',progress_callback:progress});
 }
 export function loadSpeech(progress){
-  return asrPromise??=model('automatic-speech-recognition','onnx-community/whisper-base',progress).catch(e=>{asrPromise=null;throw e});
+  return asrPromise??=model('automatic-speech-recognition','onnx-community/whisper-small',progress).catch(e=>{asrPromise=null;throw e});
 }
 export function loadTranslation(progress){
   return translationPromise??=model('translation','Xenova/nllb-200-distilled-600M',progress).catch(e=>{translationPromise=null;throw e});
@@ -20,6 +20,6 @@ export async function translate(text,lang,progress){
 }
 export async function recognize(audio,progress,language){
   const pipe=await loadSpeech(progress);
-  const result=await pipe(audio,{task:'transcribe',return_timestamps:true,...(language?{language}:{})});
+  const result=await pipe(audio,{task:'transcribe',return_timestamps:true,num_beams:3,...(language?{language}:{})});
   return result.chunks?.length?result.chunks:[{text:result.text,timestamp:[0,audio.length/16000]}];
 }
