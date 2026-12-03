@@ -1,0 +1,8 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+faster-whisper==1.1.1
+numpy>=1.26,<3
+transformers==4.51.3
+torch>=2.6,<3
+sentencepiece==0.2.0
+sacremoses==0.1.1
